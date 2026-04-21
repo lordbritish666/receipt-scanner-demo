@@ -43,18 +43,18 @@ export default async function handler(req, res) {
 
   const result = JSON.parse(completion.choices[0].message.content)
 
-  // Push to Redis directly if session sync requested
+  // Push to Redis directly if session sync requested (result only — image is too large for Upstash free tier)
   if (sessionId && process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
-    const imageDataUrl = `data:${mimeType};base64,${imageBase64}`
-    const payload = JSON.stringify({ result, imageDataUrl })
-    await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/set/receipt:${sessionId}`, {
+    const payload = JSON.stringify({ result })
+    const redisRes = await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/set/receipt:${sessionId}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify([payload, 'EX', 3600]),
-    }).catch(() => {})
+    })
+    if (!redisRes.ok) console.error('Redis write failed:', await redisRes.text())
   }
 
   return res.status(200).json(result)
