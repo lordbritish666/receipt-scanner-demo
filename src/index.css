@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F9F7F4;
+  --surface: #FFFFFF;
+  --border: #E2DDD6;
+  --border-strong: #C8C0B4;
+  --text: #1C1917;
+  --text-2: #78716C;
+  --text-3: #A8A29E;
+  --green: #166534;
+  --green-bg: #DCFCE7;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --red: #DC2626;
+  --red-bg: #FEE2E2;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-ui: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  margin: 0;
+  min-height: 100vh;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+.fade-up-1 { animation: fadeUp 0.4s 0.05s ease both; }
+.fade-up-2 { animation: fadeUp 0.4s 0.10s ease both; }
+.fade-up-3 { animation: fadeUp 0.4s 0.15s ease both; }
+
+.pulse-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulseDot 1.4s ease-in-out infinite;
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--text-2);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* QR ticket styling */
+.ticket {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: visible;
+}
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 12px;
+  background-image: radial-gradient(circle at 6px 6px, var(--bg) 6px, transparent 6px);
+  background-size: 18px 12px;
+  background-repeat: repeat-x;
+}
+.ticket::before { top: -12px; }
+.ticket::after  { bottom: -12px; transform: rotate(180deg); }
+
+/* Category pills */
+.cat-Meals            { background: #FEF9C3; color: #92400E; }
+.cat-Transport        { background: #DBEAFE; color: #1E40AF; }
+.cat-Accommodation    { background: #EDE9FE; color: #6B21A8; }
+.cat-Office-Supplies  { background: #DCFCE7; color: #166534; }
+.cat-Entertainment    { background: #FCE7F3; color: #9D174D; }
+.cat-Utilities        { background: #FEF3C7; color: #B45309; }
+.cat-Other            { background: #F1F5F9; color: #475569; }

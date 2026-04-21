@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Receipt Scanner — PRD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #FEFCF8;
+    --ink: #1A1714;
+    --ink-2: #6B6560;
+    --ink-3: #B0AAA4;
+    --amber: #C17D2A;
+    --amber-light: #FDF3E3;
+    --rule: #E0DAD0;
+    --green: #2A6048;
+    --green-light: #E8F4EE;
+    --f-serif: 'Libre Baskerville', Georgia, serif;
+    --f-sans: 'Source Sans 3', system-ui, sans-serif;
+    --f-mono: 'Source Code Pro', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-sans);
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SHARED ── */
+  .section {
+    min-height: 100vh;
+    padding: 80px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
+
+  .section-label {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 0 0 40px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .ghost-num {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--f-serif);
+    font-size: 320px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.03);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  hr.rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 36px 0;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle, var(--rule) 1px, transparent 1px);
+    background-size: 28px 28px;
+    justify-content: space-between;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .hero-badge {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .hero-date {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-3);
+    text-align: right;
+  }
+
+  .hero-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 0 40px;
+  }
+
+  h1.hero-title {
+    font-family: var(--f-serif);
+    font-size: clamp(72px, 10vw, 130px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .hero-desc {
+    font-size: 22px;
+    color: var(--ink-2);
+    max-width: 640px;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    padding: 5px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    color: var(--ink-2);
+    background: white;
+  }
+  .tag.accent {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  .hero-stat {
+    text-align: right;
+  }
+  .hero-stat .big {
+    font-family: var(--f-serif);
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .hero-stat .small {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  /* ── PROBLEM ── */
+  #problem { background: var(--ink); color: white; }
+  #problem .section-label { color: rgba(255,255,255,0.3); }
+  #problem .section-label::after { background: rgba(255,255,255,0.1); }
+  #problem .ghost-num { color: rgba(255,255,255,0.04); }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  h2.section-title {
+    font-family: var(--f-serif);
+    font-size: clamp(38px, 5vw, 62px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+  }
+
+  .problem-body {
+    font-size: 20px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .vs-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .vs-item {
+    padding: 24px 28px;
+    border-radius: 12px;
+  }
+  .vs-item.before {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vs-item.after {
+    background: rgba(193,125,42,0.15);
+    border: 1px solid rgba(193,125,42,0.4);
+  }
+  .vs-label {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+  .vs-item.after .vs-label { color: var(--amber); opacity: 1; }
+  .vs-text { font-size: 17px; line-height: 1.5; opacity: 0.85; }
+
+  /* ── HOW IT WORKS ── */
+  #how { background: var(--paper); }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 16px;
+  }
+
+  .step-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 44px 36px;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+  .step-card:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.08); z-index: 1; }
+
+  .step-num {
+    font-family: var(--f-serif);
+    font-size: 80px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.06);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .step-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .step-title {
+    font-family: var(--f-serif);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .step-body {
+    font-size: 16px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ── FEATURES ── */
+  #features { background: var(--amber-light); }
+
+  .features-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .features-intro h2 { margin-bottom: 20px; }
+  .features-intro p { font-size: 17px; color: var(--ink-2); line-height: 1.65; font-weight: 300; }
+
+  .feature-groups { display: flex; flex-direction: column; gap: 32px; }
+
+  .feature-group {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .feature-group-header {
+    padding: 16px 24px;
+    background: var(--ink);
+    color: white;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .feature-group-header .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--amber);
+  }
+  .feature-list {
+    list-style: none;
+    padding: 8px 0;
+  }
+  .feature-list li {
+    padding: 12px 24px;
+    font-size: 16px;
+    color: var(--ink-2);
+    border-bottom: 1px solid #F8F5F0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .feature-list li::before {
+    content: '→';
+    color: var(--amber);
+    font-family: var(--f-mono);
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── TECH STACK ── */
+  #tech { background: white; }
+
+  .tech-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .tech-table { width: 100%; border-collapse: collapse; }
+  .tech-table th {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-align: left;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .tech-table td {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    font-size: 16px;
+  }
+  .tech-table td:first-child {
+    font-family: var(--f-mono);
+    font-size: 13px;
+    color: var(--ink-3);
+    width: 160px;
+    padding-right: 20px;
+  }
+  .tech-table td:nth-child(2) {
+    font-weight: 600;
+    color: var(--ink);
+    width: 200px;
+    padding-right: 20px;
+  }
+  .tech-table td:last-child {
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .file-tree {
+    font-family: var(--f-mono);
+    font-size: 13.5px;
+    line-height: 1.9;
+    background: #F8F6F2;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 28px 32px;
+    color: var(--ink-2);
+  }
+  .file-tree .dir { color: var(--ink); font-weight: 500; }
+  .file-tree .comment { color: var(--amber); font-size: 12px; }
+  .file-tree .highlight { color: var(--green); font-weight: 500; }
+
+  /* ── DESIGN SYSTEM ── */
+  #design { background: var(--paper); }
+
+  .design-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .swatch {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .swatch-color { height: 64px; }
+  .swatch-info {
+    padding: 10px 14px;
+    background: white;
+    border-top: 1px solid var(--rule);
+  }
+  .swatch-name {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .swatch-hex {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .font-specimens { display: flex; flex-direction: column; gap: 28px; margin-top: 24px; }
+
+  .font-specimen {
+    padding: 24px 28px;
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+  .font-specimen .specimen-label {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .font-specimen .specimen-display {
+    margin-bottom: 6px;
+  }
+  .font-specimen .specimen-use {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  /* ── ENV / DEPLOY ── */
+  #deploy { background: var(--green-light); }
+
+  .deploy-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .env-table { width: 100%; border-collapse: collapse; }
+  .env-table th {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-align: left;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--green);
+  }
+  .env-table td {
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(42,96,72,0.12);
+    font-size: 15px;
+    vertical-align: top;
+  }
+  .env-table td:first-child {
+    font-family: var(--f-mono);
+    font-size: 13px;
+    color: var(--green);
+    padding-right: 24px;
+    white-space: nowrap;
+  }
+  .env-table td:last-child { color: var(--ink-2); font-size: 14px; }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .check-box {
+    width: 22px; height: 22px;
+    border: 2px solid var(--green);
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── FOOTER / LIVE ── */
+  #live {
+    background: var(--ink);
+    color: white;
+    min-height: 60vh;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .live-label {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 24px;
+  }
+  .live-title {
+    font-family: var(--f-serif);
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    margin-bottom: 32px;
+  }
+  .live-title em { font-style: italic; color: var(--amber); }
+
+  .live-url {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 20px;
+    color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 14px 32px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+    margin-bottom: 48px;
+  }
+
+  .output-columns {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .col-pill {
+    padding: 12px 20px;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.03);
+  }
+  .col-pill:last-child { border-right: none; }
+  .col-pill.active { color: var(--amber); background: rgba(193,125,42,0.12); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 80px;
+    height: 56px;
+    background: rgba(254,252,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-brand {
+    font-family: var(--f-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    font-style: italic;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* page offset for fixed nav */
+  .section { padding-top: 100px; }
+
+  /* Fade in on load */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade { animation: fadeIn 0.7s ease both; }
+  .fade-1 { animation-delay: 0.1s; }
+  .fade-2 { animation-delay: 0.22s; }
+  .fade-3 { animation-delay: 0.36s; }
+  .fade-4 { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-brand">Receipt Scanner</a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#tech">Stack</a></li>
+    <li><a href="#design">Design</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+    <li><a href="#live">Live</a></li>
+  </ul>
+</nav>
+
+<!-- ── 00 HERO ── -->
+<section class="section" id="hero" style="padding-bottom:60px;">
+  <div class="hero-top fade fade-1">
+    <span class="hero-badge">Receipt Scanner · PRD · 2025</span>
+    <div class="hero-date">
+      Built with React + GPT-4o<br/>Deployed on Vercel
+    </div>
+  </div>
+
+  <div class="hero-center">
+    <h1 class="hero-title fade fade-2">
+      Receipt<br/><em>Scanner.</em>
+    </h1>
+    <p class="hero-desc fade fade-3">
+      Snap a receipt on your phone. Watch the data appear on your PC.
+      Copy one row straight into Excel. No typing. No manual entry.
+    </p>
+  </div>
+
+  <div class="hero-bottom fade fade-4">
+    <div class="hero-tags">
+      <span class="tag accent">React + Vite</span>
+      <span class="tag">GPT-4o Vision</span>
+      <span class="tag">Vercel</span>
+      <span class="tag">Upstash Redis</span>
+      <span class="tag">QR Sync</span>
+    </div>
+    <div class="hero-stat">
+      <div class="big">8</div>
+      <div class="small">fields extracted</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 01 PROBLEM ── -->
+<section class="section" id="problem">
+  <div class="ghost-num">01</div>
+  <div class="section-label">01 · The Problem</div>
+
+  <div class="problem-grid">
+    <div>
+      <h2 class="section-title" style="color:white;">
+        Receipt to spreadsheet takes<br/>
+        <em style="color:var(--amber);">way too long.</em>
+      </h2>
+      <p class="problem-body">
+        After every work trip or client dinner, someone has to squint at a receipt, type each field into Excel, and pray they got the date right. It's slow, error-prone, and completely unnecessary in 2025.
+      </p>
+      <p class="problem-body" style="margin-top:20px;">
+        This tool eliminates that entirely. One photo. Eight fields. One paste.
+      </p>
+    </div>
+
+    <div class="vs-card">
+      <div class="vs-item before">
+        <div class="vs-label">Before</div>
+        <div class="vs-text">Stare at crumpled receipt → open Excel → type date → type merchant → type amount → wonder if tax is included → repeat for 12 receipts</div>
+      </div>
+      <div style="text-align:center;padding:8px 0;font-family:var(--f-mono);font-size:22px;color:rgba(255,255,255,0.2);">↓</div>
+      <div class="vs-item after">
+        <div class="vs-label">After</div>
+        <div class="vs-text">Scan QR on phone → take photo of receipt → click Copy for Excel → paste. Done in under 10 seconds.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 02 HOW IT WORKS ── -->
+<section class="section" id="how">
+  <div class="ghost-num">02</div>
+  <div class="section-label">02 · How It Works</div>
+  <h2 class="section-title" style="max-width:520px;margin-bottom:48px;">
+    Three steps.<br/><em>Under ten seconds.</em>
+  </h2>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">
+        <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="step-title">Scan or Upload</div>
+      <div class="step-body">On your PC, a QR code appears. Scan it with your phone — it opens the app in phone mode. Take a photo of any receipt, or drag-and-drop an image directly on the PC.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">
+        <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="step-title">AI Extracts Everything</div>
+      <div class="step-body">GPT-4o Vision reads the receipt image and returns structured JSON: date, merchant, category, description, subtotal, tax, total, and currency. All in one API call.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">
+        <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div class="step-title">Copy to Excel</div>
+      <div class="step-body">Fields appear in an editable form on your PC. Correct anything if needed, then click Copy for Excel. The row is now in your clipboard — paste straight into a spreadsheet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 03 FEATURES ── -->
+<section class="section" id="features">
+  <div class="ghost-num">03</div>
+  <div class="section-label">03 · Features</div>
+
+  <div class="features-layout">
+    <div class="features-intro">
+      <h2 class="section-title">What it<br/><em>does.</em></h2>
+      <p>Every feature is built around one goal: the fastest possible path from a paper receipt to a clean Excel row.</p>
+    </div>
+
+    <div class="feature-groups">
+      <div class="feature-group">
+        <div class="feature-group-header"><span class="dot"></span>Core Engine</div>
+        <ul class="feature-list">
+          <li>Drag-and-drop or file picker upload (JPEG · PNG · WEBP · PDF)</li>
+          <li>GPT-4o Vision extracts all 8 fields via <code style="font-family:var(--f-mono);font-size:13px;background:#F5F2EC;padding:1px 6px;border-radius:3px;">response_format: json_object</code></li>
+          <li>All fields editable after extraction — fix any AI mistakes</li>
+          <li>Category dropdown: Meals, Transport, Accommodation, Office Supplies, Entertainment, Utilities, Other</li>
+          <li>TSV copy with optional header row — pastes perfectly into Excel</li>
+        </ul>
+      </div>
+
+      <div class="feature-group">
+        <div class="feature-group-header"><span class="dot"></span>Cross-Device Sync</div>
+        <ul class="feature-list">
+          <li>PC generates a UUID session, displays as QR code</li>
+          <li>Phone opens the same URL with <code style="font-family:var(--f-mono);font-size:13px;background:#F5F2EC;padding:1px 6px;border-radius:3px;">?session=id</code></li>
+          <li>Scan result stored in Upstash Redis (TTL: 1 hour)</li>
+          <li>PC polls every 3 seconds — result appears automatically</li>
+          <li>Receipt image preview shown on PC after sync</li>
+        </ul>
+      </div>
+
+      <div class="feature-group">
+        <div class="feature-group-header"><span class="dot"></span>Activity Dashboard</div>
+        <ul class="feature-list">
+          <li>Every copied row saved to localStorage automatically</li>
+          <li>Scrollable activity log with all session receipts</li>
+          <li>Running total sum displayed across all entries</li>
+          <li>Copy all rows as TSV — one paste covers the whole session</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 04 TECH STACK ── -->
+<section class="section" id="tech">
+  <div class="ghost-num">04</div>
+  <div class="section-label">04 · Tech Stack &amp; Architecture</div>
+
+  <div class="tech-layout">
+    <div>
+      <h2 class="section-title" style="margin-bottom:36px;">
+        Simple stack.<br/><em>Zero ops.</em>
+      </h2>
+      <table class="tech-table">
+        <thead>
+          <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frontend</td><td>React 19 + Vite</td><td>Fast DX, no overhead</td></tr>
+          <tr><td>Styling</td><td>Tailwind v4</td><td>Utility-first, no CSS files</td></tr>
+          <tr><td>AI</td><td>GPT-4o Vision</td><td>Best-in-class receipt parsing</td></tr>
+          <tr><td>Session store</td><td>Upstash Redis</td><td>Free tier, REST API, TTL support</td></tr>
+          <tr><td>Backend</td><td>Vercel Functions</td><td>Zero infra, ESM, instant deploy</td></tr>
+          <tr><td>Deployment</td><td>Vercel</td><td>Push to ship, free tier</td></tr>
+          <tr><td>State</td><td>useState + localStorage</td><td>No database needed</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="file-tree">
+        <div><span class="dir">receipt-scanner/</span></div>
+        <div>&nbsp;&nbsp;<span class="dir">api/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">scan.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// GPT-4o call</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">result.js</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Redis GET/POST</span></div>
+        <div>&nbsp;&nbsp;<span class="dir">src/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">App.jsx</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// PC + Phone modes</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="dir">components/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UploadZone.jsx&nbsp;&nbsp;&nbsp;<span class="comment">// drag-drop + b64</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ResultTable.jsx&nbsp;&nbsp;<span class="comment">// editable + copy</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Dashboard.jsx&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// localStorage log</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SessionSync.jsx&nbsp;&nbsp;<span class="comment">// QR + polling</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="dir">lib/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clipboard.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// toTSV() util</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;index.css&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// CSS vars + anim</span></div>
+        <div>&nbsp;&nbsp;server.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// local dev server</span></div>
+        <div>&nbsp;&nbsp;vercel.json&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// /api rewrites</span></div>
+        <div>&nbsp;&nbsp;.env.local&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// keys (not committed)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 05 DESIGN SYSTEM ── -->
+<section class="section" id="design">
+  <div class="ghost-num">05</div>
+  <div class="section-label">05 · Design System</div>
+
+  <div class="design-layout">
+    <div>
+      <h2 class="section-title" style="margin-bottom:8px;">
+        Clean<br/><em>Ledger.</em>
+      </h2>
+      <p style="color:var(--ink-2);font-size:16px;margin-bottom:0;font-weight:300;">Warm ivory background, high contrast ink, projector-friendly throughout.</p>
+
+      <div class="color-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background:#F9F7F4;border-bottom:1px solid var(--rule);"></div>
+          <div class="swatch-info"><span class="swatch-name">--bg</span><span class="swatch-hex">#F9F7F4</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#1C1917;"></div>
+          <div class="swatch-info"><span class="swatch-name">--text</span><span class="swatch-hex">#1C1917</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#B45309;"></div>
+          <div class="swatch-info"><span class="swatch-name">--amber</span><span class="swatch-hex">#B45309</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#166534;"></div>
+          <div class="swatch-info"><span class="swatch-name">--green</span><span class="swatch-hex">#166534</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:var(--f-serif);font-size:20px;margin-bottom:8px;color:var(--ink-2);font-weight:400;">Typography</h3>
+      <div class="font-specimens">
+        <div class="font-specimen">
+          <span class="specimen-label">Display · Cormorant Garamond</span>
+          <div class="specimen-display" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-style:italic;font-weight:600;line-height:1.1;color:var(--ink);">Receipt Scanner</div>
+          <span class="specimen-use">→ Headlines, hero title, section titles</span>
+        </div>
+        <div class="font-specimen">
+          <span class="specimen-label">UI · Outfit</span>
+          <div class="specimen-display" style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:500;color:var(--ink);">Copy for Excel</div>
+          <span class="specimen-use">→ Buttons, labels, body text</span>
+        </div>
+        <div class="font-specimen">
+          <span class="specimen-label">Data · JetBrains Mono</span>
+          <div class="specimen-display" style="font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--green);font-weight:500;">123.45 · USD · 2025-04-21</div>
+          <span class="specimen-use">→ Amounts, table data, badges, code</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 06 DEPLOY ── -->
+<section class="section" id="deploy">
+  <div class="ghost-num">06</div>
+  <div class="section-label">06 · Environment &amp; Deploy</div>
+
+  <div class="deploy-layout">
+    <div>
+      <h2 class="section-title" style="margin-bottom:36px;">
+        Three keys.<br/><em>One push.</em>
+      </h2>
+      <table class="env-table">
+        <thead>
+          <tr><th>Variable</th><th>Where to get it</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>OPENAI_API_KEY</td>
+            <td>platform.openai.com → API Keys</td>
+          </tr>
+          <tr>
+            <td>UPSTASH_REDIS_REST_URL</td>
+            <td>upstash.com → Database → REST API tab</td>
+          </tr>
+          <tr>
+            <td>UPSTASH_REDIS_REST_TOKEN</td>
+            <td>upstash.com → Database → REST API tab</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:20px;font-size:15px;color:var(--ink-2);">Add to <code style="font-family:var(--f-mono);font-size:13px;background:white;padding:2px 7px;border-radius:4px;border:1px solid var(--rule);">.env.local</code> locally and in <strong>Vercel → Settings → Environment Variables</strong> for production.</p>
+    </div>
+
+    <div>
+      <h3 style="font-family:var(--f-serif);font-size:22px;margin-bottom:24px;font-style:italic;">Deploy checklist</h3>
+      <ul class="checklist">
+        <li><span class="check-box"></span>git push → Vercel auto-deploys</li>
+        <li><span class="check-box"></span>OPENAI_API_KEY set in Vercel env vars</li>
+        <li><span class="check-box"></span>UPSTASH keys set in Vercel env vars</li>
+        <li><span class="check-box"></span>Upload a receipt → fields populate</li>
+        <li><span class="check-box"></span>QR scan on phone → result on PC in ~3s</li>
+        <li><span class="check-box"></span>Copy for Excel → paste → columns align</li>
+        <li><span class="check-box"></span>Activity log persists after page refresh</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── 07 LIVE ── -->
+<section class="section" id="live">
+  <div class="live-label">See it live</div>
+  <div class="live-title">Try it<br/><em>now.</em></div>
+  <div class="live-url">your-project.vercel.app</div>
+
+  <div class="output-columns">
+    <div class="col-pill active">Date</div>
+    <div class="col-pill active">Merchant</div>
+    <div class="col-pill active">Category</div>
+    <div class="col-pill active">Description</div>
+    <div class="col-pill active">Subtotal</div>
+    <div class="col-pill active">Tax</div>
+    <div class="col-pill active">Total</div>
+    <div class="col-pill active">Currency</div>
+  </div>
+
+  <p style="margin-top:32px;font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,0.2);letter-spacing:2px;text-align:center;">
+    POWERED BY GPT-4O VISION · DATA STAYS IN YOUR BROWSER · BUILT WITH REACT + VERCEL
+  </p>
+</section>
+
+</body>
+</html>

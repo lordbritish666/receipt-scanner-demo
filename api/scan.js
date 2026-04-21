@@ -1,0 +1,60 @@
+import OpenAI from 'openai'
+
+const SYSTEM_PROMPT = `You are a receipt data extractor. Extract fields from the receipt image and return ONLY valid JSON with exactly these keys:
+{
+  "date": "YYYY-MM-DD or empty string",
+  "merchant": "merchant/vendor name or empty string",
+  "category": "one of: Meals, Transport, Accommodation, Office Supplies, Entertainment, Utilities, Other",
+  "description": "brief description of purchase or empty string",
+  "subtotal": "numeric string or empty string",
+  "tax": "numeric string or empty string",
+  "total": "numeric string or empty string",
+  "currency": "3-letter ISO code e.g. USD, SGD or empty string"
+}
+Return ONLY the JSON object, no markdown, no explanation.`
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+
+  const { imageBase64, mimeType, sessionId } = req.body
+  if (!imageBase64 || !mimeType) return res.status(400).json({ error: 'imageBase64 and mimeType required' })
+
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY not configured' })
+
+  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+
+  const completion = await client.chat.completions.create({
+    model: 'gpt-4o',
+    response_format: { type: 'json_object' },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: SYSTEM_PROMPT },
+          {
+            type: 'image_url',
+            image_url: { url: `data:${mimeType};base64,${imageBase64}`, detail: 'high' },
+          },
+        ],
+      },
+    ],
+    max_tokens: 512,
+  })
+
+  const result = JSON.parse(completion.choices[0].message.content)
+
+  // Push to Redis if session sync requested
+  if (sessionId && process.env.UPSTASH_REDIS_REST_URL) {
+    const imageDataUrl = `data:${mimeType};base64,${imageBase64}`
+    const origin = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : 'http://localhost:3001'
+    fetch(`${origin}/api/result`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, result, imageDataUrl }),
+    }).catch(() => {})
+  }
+
+  return res.status(200).json(result)
+}
