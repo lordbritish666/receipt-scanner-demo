@@ -19,18 +19,24 @@ try {
 } catch {}
 
 app.post('/api/scan', async (req, res) => {
-  const { default: handler } = await import('./api/scan.js?' + Date.now())
-  return handler(req, res)
+  try {
+    const { default: handler } = await import('./api/scan.js?' + Date.now())
+    return await handler(req, res)
+  } catch (e) { res.status(500).json({ error: e.message }) }
 })
 
 app.get('/api/result', async (req, res) => {
-  const { default: handler } = await import('./api/result.js?' + Date.now())
-  return handler(req, res)
+  try {
+    const { default: handler } = await import('./api/result.js?' + Date.now())
+    return await handler(req, res)
+  } catch (e) { res.status(500).json({ error: e.message }) }
 })
 
 app.post('/api/result', async (req, res) => {
-  const { default: handler } = await import('./api/result.js?' + Date.now())
-  return handler(req, res)
+  try {
+    const { default: handler } = await import('./api/result.js?' + Date.now())
+    return await handler(req, res)
+  } catch (e) { res.status(500).json({ error: e.message }) }
 })
 
 app.listen(3001, () => console.log('API server on http://localhost:3001'))

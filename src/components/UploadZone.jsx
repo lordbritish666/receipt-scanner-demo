@@ -13,9 +13,11 @@ export default function UploadZone({ sessionId, onResult, onLoading }) {
     onLoading(true)
 
     try {
-      const base64 = await toBase64(file)
+      const base64 = file.type === 'application/pdf'
+        ? await toBase64(file)
+        : await compressImage(file, 2048, 0.85)
       const imageBase64 = base64.split(',')[1]
-      const mimeType = file.type || 'image/jpeg'
+      const mimeType = file.type === 'application/pdf' ? 'application/pdf' : 'image/jpeg'
 
       const res = await fetch('/api/scan', {
         method: 'POST',
@@ -106,5 +108,27 @@ function toBase64(file) {
     reader.onload = e => resolve(e.target.result)
     reader.onerror = reject
     reader.readAsDataURL(file)
+  })
+}
+
+function compressImage(file, maxPx, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      let { width, height } = img
+      if (width > maxPx || height > maxPx) {
+        if (width > height) { height = Math.round(height * maxPx / width); width = maxPx }
+        else { width = Math.round(width * maxPx / height); height = maxPx }
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height)
+      resolve(canvas.toDataURL('image/jpeg', quality))
+    }
+    img.onerror = reject
+    img.src = url
   })
 }

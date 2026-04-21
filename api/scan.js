@@ -43,16 +43,17 @@ export default async function handler(req, res) {
 
   const result = JSON.parse(completion.choices[0].message.content)
 
-  // Push to Redis if session sync requested
-  if (sessionId && process.env.UPSTASH_REDIS_REST_URL) {
+  // Push to Redis directly if session sync requested
+  if (sessionId && process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
     const imageDataUrl = `data:${mimeType};base64,${imageBase64}`
-    const origin = process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : 'http://localhost:3001'
-    fetch(`${origin}/api/result`, {
+    const payload = JSON.stringify({ result, imageDataUrl })
+    await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/set/receipt:${sessionId}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, result, imageDataUrl }),
+      headers: {
+        Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([payload, 'EX', 3600]),
     }).catch(() => {})
   }
 
