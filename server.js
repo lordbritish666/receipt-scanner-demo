@@ -18,6 +18,13 @@ try {
   }
 } catch {}
 
+app.get('/api/ping', async (req, res) => {
+  try {
+    const { default: handler } = await import('./api/ping.js?' + Date.now())
+    return await handler(req, res)
+  } catch (e) { res.status(500).json({ error: e.message }) }
+})
+
 app.post('/api/scan', async (req, res) => {
   try {
     const { default: handler } = await import('./api/scan.js?' + Date.now())
